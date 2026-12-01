@@ -156,10 +156,12 @@ class ShellOptions {
   /// comments as well.
   ///
   /// If [_noStdoutResult] is true, stdout will be null in the ProcessResult result
-  /// of the run command (runSync will still contain it).
+  /// of the run command (runSync will still contain it). The output still goes
+  /// to [stdout] (the terminal when [verbose]), never kept in memory.
   ///
   /// If [_noStderrResult] is true, stderr will be null in the ProcessResult result
-  /// of the run command (runSync will still contain it).
+  /// of the run command (runSync will still contain it). The output still goes
+  /// to [stderr] (the terminal when [verbose]).
   ShellOptions({
     this._throwOnError = true,
     this._workingDirectory,

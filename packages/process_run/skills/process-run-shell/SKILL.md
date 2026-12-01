@@ -112,11 +112,12 @@ git status
   lines: `Shell(stdout: controller.sink)`, listen to `controller.stream`,
   `controller.close()` when done.
 * Output is always buffered in the result. For a command whose output you
-  do not need at all, `ShellOptions(noStdoutResult: true)` /
-  `noStderrResult: true` (or the same named parameters of the global
-  `runExecutableArguments`) discard it: the result field is null and
-  nothing is streamed to the terminal or to the sinks either. Ignored by
-  the sync variants.
+  do not need in the result (a long or endless one, binary data read from
+  a sink), `ShellOptions(noStdoutResult: true)` / `noStderrResult: true`
+  (or the same named parameters of the global `runExecutableArguments`)
+  leave it out: the result field is null, the output still goes to the
+  `stdout:` / `stderr:` sinks (the terminal with `verbose`), never kept in
+  memory. Ignored by the sync variants.
 * Default encoding is `systemEncoding`. Pass `stdoutEncoding: utf8` (and
   `stderrEncoding`) when the tool prints UTF-8 on Windows.
 * `ShellOptions(mode: ProcessStartMode.inheritStdio)` hands the terminal to
@@ -462,8 +463,9 @@ void main() {
 * Forgetting to reassign `shell = shell.cd(...)` / `pushd` / `popd`.
 * Using `result.stdout` as a `List<int>`: it is a `String` unless
   `stdoutEncoding: null` was passed to a `ShellOptions`.
-* Passing `noStdoutResult: true` together with a `stdout:` sink and
-  expecting the sink to receive the output: the output is dropped.
+* Reading a sink of `noStdoutResult: true` with process_run before
+  1.4.4+2: the output was never read, the sink got nothing (and a command
+  writing more than a pipe holds blocked).
 * Reading `e.result!.exitCode` in a `ShellException` handler: `result` is
   null when the executable was not found or the directory does not exist.
 * Using `dart:io` `Process.start` (with its `stdin`/`stdout` streams and

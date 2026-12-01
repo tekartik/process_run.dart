@@ -1,4 +1,4 @@
-## 1.4.4+1
+## 1.4.4+2
 
 * `ShellOptions(mode: ProcessStartMode.detached)` and `detachedWithStdio`
   (the `mode` of the global `runExecutableArguments` and of `ProcessCmd`
@@ -19,6 +19,13 @@
 * A command that closes its input (or ends) before reading all of the
   `stdin:` given no longer throws an unhandled `SocketException` (broken
   pipe) when more input comes: the rest is dropped
+* `noStdoutResult` / `noStderrResult` (`ShellOptions`, global
+  `runExecutableArguments`): the output is still read and goes to the
+  `stdout:` / `stderr:` sinks (the terminal with `verbose`), it is only left
+  out of the result. It was never read: a sink given got nothing (a stream
+  of raw samples read from it stayed empty), nothing was shown, and a command
+  writing more than a pipe holds blocked. Not with `detachedWithStdio`,
+  whose streams stay the ones of the process given to `onProcess`
 * Doc and skill: what replaces each use of `dart:io` `Process.run` and
   `Process.start` (no input, detached start, exit code before the end of the
   output, kill keeping the result of the run)
