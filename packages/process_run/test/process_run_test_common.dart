@@ -76,9 +76,11 @@ Future createEchoExecutable(String path) async {
     await Directory(dirname(path)).create(recursive: true);
   } catch (_) {}
   var fullPath = '$path$basicScriptExecutableExtension';
+  // A script without a shebang line fails to start on macOS since Dart
+  // 3.14.2 ('Exec format error').
   await File(
     fullPath,
-  ).writeAsString(Platform.isWindows ? '@echo Hello' : 'echo Hello');
+  ).writeAsString(Platform.isWindows ? '@echo Hello' : '#!/bin/sh\necho Hello');
   if (Platform.isLinux || Platform.isMacOS) {
     await Shell().run('chmod +x ${shellArgument(fullPath)}');
   }
