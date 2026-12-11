@@ -152,8 +152,8 @@ class ShellOptions {
   /// Unless specified [_runInShell] will be false. However on windows, it will
   /// default to true for non .exe files
   ///
-  /// if [verbose] is not false or [commentVerbose] is true, it will display the
-  /// comments as well.
+  /// If [commentVerbose] is true (default false), the comment lines of the
+  /// script are displayed too ([verbose] alone does not display them).
   ///
   /// If [_noStdoutResult] is true, stdout will be null in the ProcessResult result
   /// of the run command (runSync will still contain it). The output still goes

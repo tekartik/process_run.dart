@@ -32,9 +32,10 @@
 ///
 /// Caveats, and why this is only a fallback:
 /// - it spawns an interactive shell, which reads the whole user configuration:
-///   it is slow and could have side effects. It is only done when the command
-///   could not be resolved otherwise (so when the command was going to fail
-///   anyway) and the result is cached for the process lifetime.
+///   it is slow and could have side effects. It is only done when the
+///   executable could not be found otherwise (a command that was going to
+///   fail, or a shell builtin run with `runInShell: true`) and the result is
+///   cached per name for the process lifetime.
 /// - the configuration files often write on stdout, so every output line is
 ///   tried and only the one matching the alias name is used. For the same
 ///   reason the exit code is ignored.
@@ -87,8 +88,8 @@ String? userShellAliasShellPathOverride;
 /// It is [userShellAliasShellPathOverride] when set, the `SHELL` environment
 /// variable (i.e. the user shell) otherwise.
 ///
-/// `bash` is used when `SHELL` is not set (it happens when running from an IDE
-/// or a service), `null` is returned when the user shell is not one of
+/// `null` is returned when `SHELL` is not set (it happens when running from an
+/// IDE or a service: no shell is assumed) or when the user shell is not one of
 /// [userShellAliasSupportedShells] (`fish`...). Note that the parent process
 /// is not used to detect the shell: a compiled script is often run through a
 /// `sh` wrapper, which would always answer `sh`.

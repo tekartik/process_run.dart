@@ -69,11 +69,10 @@ class MainShellCommand extends ShellBinCommand {
 
   @override
   void printUsage() {
-    stdout.writeln('*** ubuntu/windows only for now ***');
     stdout.writeln('Process run shell configuration utility');
     stdout.writeln();
     stdout.writeln('Usage: $script <command> [<arguments>]');
-    stdout.writeln('Usage: pub run process_run:shell <command> [<arguments>]');
+    stdout.writeln('Usage: dart run process_run:ds <command> [<arguments>]');
     stdout.writeln();
     stdout.writeln('Examples:');
     stdout.writeln();

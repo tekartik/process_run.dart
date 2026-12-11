@@ -1,3 +1,10 @@
+## 1.4.4+3
+
+* Verbose `ds env var set/delete` and `shellVarOverride` (verbose by default) print only the env
+  file and the variable set or deleted, never the whole environment (it was printed twice, as JSON)
+* `ds` help and the example use `dart run process_run:ds` / `dart pub --version`
+* Documentation fixes (README, doc, skills, dartdoc)
+
 ## 1.4.4+2
 
 * `ShellOptions(mode: ProcessStartMode.detached)` and `detachedWithStdio`

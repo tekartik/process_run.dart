@@ -51,15 +51,20 @@ Future<void> main() async {
 * Use `which` to give a clear error before running a tool
   (`if (await which('firebase') == null) throw StateError('install firebase')`)
   rather than catching the `ShellException` of a failed run.
-* `dartBinFileName` (`dart` or `dart.exe`) helps building paths by hand.
+* `dartBinFileName` (`dart` or `dart.exe`) helps building paths by hand
+  (exported by `package:process_run/cmd_run.dart`, not by `shell.dart`).
 
 ### Dart SDK
 
 * `dartExecutable` (`String?`) is the running VM (`Platform.resolvedExecutable`
   when it is `dart`, else `which('dart')`); `dartSdkBinDirPath` and
-  `dartSdkDirPath` derive from it. Use `dartExecutable` to spawn another
-  Dart process with the same SDK, or simply write `dart ...` in a script:
-  the SDK `bin` directory is always first in the shell paths.
+  `dartSdkDirPath` derive from it (import `package:process_run/cmd_run.dart`
+  or `package:process_run/dartbin.dart` for those two: `shell.dart` exports
+  `dartExecutable` only). Use `dartExecutable` to spawn another Dart process
+  with the same SDK. `dart ...` in a script usually runs the same SDK, but
+  the paths of the local and user env files come first, and on a Flutter SDK
+  `flutter/bin` comes before the Dart SDK `bin` (its `dart` is a bash
+  wrapper, about 50 ms slower per command).
 * `dartVersion` (a `pub_semver` `Version`) and `dartChannel` (`'stable'`,
   `'beta'`, `'dev'`, `'master'`, compare with `dartChannelStable`...) are
   parsed from `Platform.version` and cost nothing. `getDartBinVersion()`
@@ -214,8 +219,8 @@ import 'package:process_run/shell.dart';
 
 Future<void> main() async {
   var shell = Shell();
-  // Equivalent to `dart run tool/build.dart` since the SDK bin is first
-  // in the shell paths; explicit when the script must not depend on PATH.
+  // Like `dart run tool/build.dart`, but explicit: the script does not depend
+  // on which `dart` the shell paths find first.
   await shell.runExecutableArguments(dartExecutable!, [
     'run',
     'tool/build.dart',

@@ -55,9 +55,10 @@ Future<void> main() async {
   prepended. `env.whichSync(name)` / `await env.which(name)` resolve an
   executable in that environment only. `toJson()` / `ShellEnvironment.fromJson`
   give `{'paths': [...], 'vars': {...}, 'aliases': {...}}`.
-* Treat an environment as immutable once given to a `Shell`: the shell copies
-  it into its options. Build a new one (or `ShellEnvironment(environment: old)`)
-  for changes.
+* Treat an environment as immutable once given to a `Shell`: with
+  `includeParentEnvironment: false` the shell keeps the very object you passed
+  (a later change leaks into it). Build a new one (or
+  `ShellEnvironment(environment: old)`) for changes.
 
 ### Applying it to a shell
 
@@ -96,8 +97,9 @@ Future<void> main() async {
   with `userShellAliasEnabled = false`, force a shell with
   `userShellAliasShellPathOverride = '/bin/zsh'`; `userShellAliasShellPath`
   tells which shell will be used, `userShellAliasSupportedShells` lists the
-  supported names. It spawns an interactive shell (slow, cached per
-  process) and only triggers on commands that would fail anyway.
+  supported names. It spawns an interactive shell (slow and synchronous,
+  cached per name) whenever the executable is not found: a command that would
+  fail anyway, and also a shell builtin run with `runInShell: true`.
 * Aliases are the portable way to name a tool whose location differs per
   machine (`env.aliases['echo'] = compiledEchoPath` in tests, `ds` to
   `dart run bin/shell.dart` in development).
@@ -107,8 +109,8 @@ Future<void> main() async {
 * User file: `~/.config/tekartik/process_run/env.yaml` on Linux/macOS,
   `%APPDATA%\tekartik\process_run\env.yaml` on Windows. Local file:
   `.local/ds_env.yaml` in the current directory, applied after the user file
-  (it wins). Both are read once per process when the first shell environment
-  is built.
+  (it wins). Both are read again for every `Shell()` and `which` (about 1 ms
+  each) until `userLoadEnv` / `userLoadEnvFile` fixes the user configuration.
 * YAML keys: `path` (or `paths`, a list or a single string, `~` expanded),
   `var` (or `vars`, a map) and `alias` (or `aliases`, a map). The paths are
   prepended to `PATH`, the vars override the process ones.
@@ -121,8 +123,7 @@ Future<void> main() async {
 * `userEnvironment` (a `Map<String, String>`) and `userPaths`
   (`List<String>`) expose the merged result; `userLoadEnvFile(path)` and
   `userLoadEnv(vars: {...}, paths: [...])` add vars and paths to it for the
-  whole process (aliases passed to `userLoadEnv` are not applied). Prefer
-  a `ShellEnvironment` per shell.
+  whole process (aliases too). Prefer a `ShellEnvironment` per shell.
 * `await shell.shellVarOverride('NAME', 'value')` writes the variable in the
   local file (`local: false` for the user file), `null` deletes it, and
   returns a new `Shell` whose environment has the change.
@@ -294,9 +295,6 @@ void main() {
   no executable can be resolved and the child has no `PATH`.
 * Assigning the global `shellEnvironment` in a library: it leaks into every
   shell of the application. Use `Shell(environment:)` or `runZoned`.
-* Expecting `alias` entries added with `userLoadEnv(aliases:)` to work: only
-  `vars` and `paths` are applied; use `ShellEnvironment.aliases` or the
-  `env.yaml` `alias:` section.
 * Expecting `ds env var set` to affect the current shell object: it edits
   the file; use `shellVarOverride` or create a new `Shell` afterwards.
 * Running `ds` on Windows/Linux without `dart pub global activate

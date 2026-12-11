@@ -60,7 +60,7 @@ Future<List<ProcessResult>> run(
 
   // Default to true
   bool? commandVerbose,
-  // Default to true if verbose is true
+  // Default to false: comments are displayed only if true
   bool? commentVerbose,
   ShellOptions? options,
   ShellOnProcessCallback? onProcess,
@@ -117,7 +117,7 @@ List<ProcessResult> runSync(
 
   // Default to true
   bool? commandVerbose,
-  // Default to true if verbose is true
+  // Default to false: comments are displayed only if true
   bool? commentVerbose,
 
   /// Override all other options parameters
@@ -167,8 +167,8 @@ abstract class Shell implements ShellCore, ShellCoreSync {
   /// Unless specified [runInShell] will be false. However on windows, it will
   /// default to true for non .exe files
   ///
-  /// if [verbose] is not false or [commentVerbose] is true, it will display the
-  /// comments as well
+  /// If [commentVerbose] is true (default false), the comment lines of the
+  /// script are displayed too ([verbose] alone does not display them).
   ///
   /// [options] overrides all other parameters
   factory Shell({

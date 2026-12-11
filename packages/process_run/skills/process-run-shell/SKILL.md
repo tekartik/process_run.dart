@@ -471,9 +471,10 @@ void main() {
 * Using `dart:io` `Process.start` (with its `stdin`/`stdout` streams and
   `exitCode`) in a tool or a test: use `Shell` with two
   `ShellLinesController`s, see Driving a program.
-* Leaving a `ShellLinesController` open or never calling
-  `sharedStdIn.terminate()`: the program does not exit. Not closing the
-  stdin controller: a command reading until the end of input never ends.
+* Never calling `sharedStdIn.terminate()` once it was used: the program
+  does not exit. Not closing a `ShellLinesController` used as stdin: a
+  command reading until the end of input never ends (close the output ones
+  too, to end their `stream`).
 * Awaiting `prompt` / `promptConfirm` without catching the `StateError` it
   throws at the end of input (stdin a pipe or `/dev/null`).
 * Reusing one `Shell` for parallel `run` calls and expecting concurrency; they

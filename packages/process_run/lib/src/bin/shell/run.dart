@@ -33,7 +33,7 @@ class ShellRunCommand extends ShellBinCommand {
     stdout.writeln('  - $script run hello World # runs `echo Hello World`');
     stdout.writeln('');
     stdout.writeln('Get information about the added path(s) and var(s)');
-    stdout.writeln('  pub run process_run:shell run --version');
+    stdout.writeln('  $script run --info <command>');
 
     super.printUsage();
   }

@@ -1,13 +1,14 @@
 ## ProcessCmd
 
+Prefer [Shell](shell.md). `ProcessCmd` and `runCmd` (`package:process_run/cmd_run.dart`) are
+the older command objects, still supported.
+
 ### dartbin
 
-Helper to format dart binaries argument that works cross-platforms
-* `dart2js`
-* `pub`
-* `dartanalyzer`
-* `dartoc`
-* `dartdevc`
+Helpers to call the dart binaries in a way that works cross-platforms:
+* `DartCmd`: `dart <arguments>` from the SDK of the running Dart
+* `PubCmd`: `dart pub <arguments>`
+* `dartExecutable`, `dartSdkBinDirPath`: the path of the `dart` executable and of its folder
 
 ### process_cmd
 
@@ -17,17 +18,18 @@ Allow creating `ProcessCmd` object that can be run in different manner
 
 #### Using ProcessCmd
 
-````dart
+```dart
 import 'dart:io';
+
 import 'package:process_run/cmd_run.dart';
 
-main() async {
+Future<void> main() async {
   // Simple echo command
   // Somehow windows requires runInShell for the system commands
-  bool runInShell = Platform.isWindows;
+  var runInShell = Platform.isWindows;
 
   // Run the command
-  ProcessCmd cmd = processCmd('echo', ['hello world'], runInShell: runInShell);
+  var cmd = ProcessCmd('echo', ['hello world'], runInShell: runInShell);
   await runCmd(cmd);
 
   // Running the command in verbose mode (i.e. display the command and stdout/stderr)
@@ -38,71 +40,72 @@ main() async {
   // Stream the out to stdout
   await runCmd(cmd, stdout: stdout);
 
-  // Calling dart
-  cmd = DartCmd(['--version']);
-  await runCmd(cmd);
-
   // clone the command to allow other modifications
-  cmd = processCmd('echo', ['hello world'], runInShell: runInShell);
-  // > $ echo "hello world"
-  // > hello world
-  await runCmd(cmd, verbose: true);
   // > $ echo "new hello world"
   // > new hello world
-  await runCmd(cmd.clone()
-    ..arguments = ["new hello world"], verbose: true);
+  await runCmd(cmd.clone()..arguments = ['new hello world'], verbose: true);
 
   // Calling dart
   // > $ dart --version
-  // > Dart VM version: 1.19.1 (Wed Sep  7 15:59:44 2016) on "linux_x64"
-  cmd = DartCmd(['--version']);
-  await runCmd(cmd, verbose: true);
+  // > Dart SDK version: ...
+  await runCmd(DartCmd(['--version']), verbose: true);
 
   // Calling dart script
   // $ dart example/my_script.dart my_first_arg my_second_arg
-  await runCmd(DartCmd(['example/my_script.dart', 'my_first_arg', 'my_second_arg']), commandVerbose: true);
+  await runCmd(
+    DartCmd(['example/my_script.dart', 'my_first_arg', 'my_second_arg']),
+    commandVerbose: true,
+  );
 
   // Calling pub
-  // > $ pub --version
-  // > Pub 1.19.1
+  // > $ dart pub --version
+  // > Dart SDK version: ...
   await runCmd(PubCmd(['--version']), verbose: true);
 
   // Listing global activated packages
-  // > $ pub global list
+  // > $ dart pub global list
   // > ...
   await runCmd(PubCmd(['global', 'list']), verbose: true);
 }
-````
+```
 
 #### Low level
 
-````dart
+```dart
 import 'dart:io';
 
-import 'package:process_run/process_run.dart';
-import 'package:process_run/dartbin.dart';
+import 'package:process_run/cmd_run.dart';
 
-main() async {
+Future<void> main() async {
   // Simple echo command
   // Somehow windows requires runInShell for the system commands
-  bool runInShell = Platform.isWindows;
+  var runInShell = Platform.isWindows;
 
   // Run the command
-  await run('echo', ['hello world'], runInShell: runInShell);
+  await runExecutableArguments('echo', ['hello world'], runInShell: runInShell);
 
   // Stream the out to stdout
-  await run('echo', ['hello world'], runInShell: runInShell, stdout: stdout);
+  await runExecutableArguments(
+    'echo',
+    ['hello world'],
+    runInShell: runInShell,
+    stdout: stdout,
+  );
 
   // Calling dart
-  await run(dartExecutable, ['--version']);
+  await runExecutableArguments(dartExecutable!, ['--version']);
 
   // stream the output to stderr
-  await run(dartExecutable, ['--version'], stderr: stderr);
+  await runExecutableArguments(dartExecutable!, ['--version'], stderr: stderr);
 
   // Listing global activated packages
-  await run(dartExecutable, pubArguments(['global', 'list']), verbose: true);
+  await runExecutableArguments(dartExecutable!, [
+    'pub',
+    'global',
+    'list',
+  ], verbose: true);
 }
-````
+```
 
 ## Limitations
 

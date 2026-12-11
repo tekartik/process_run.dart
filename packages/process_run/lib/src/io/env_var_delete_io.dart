@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:process_run/shell.dart';
 import 'package:process_run/src/common/import.dart';
 import 'package:process_run/src/io/env_io.dart';
@@ -16,6 +14,9 @@ class ShellEnvVarDeleteIoHelper extends ShellEnvIoHelper {
 
   /// delete multiple environment variables
   Future<ShellEnvironment> deleteMulti(List<String> keys) async {
+    if (verbose) {
+      stdout.writeln('file $label: $envFilePath');
+    }
     var fileContent = await envFileReadOrCreate();
     var modified = false;
     for (var name in keys) {
@@ -35,8 +36,10 @@ class ShellEnvVarDeleteIoHelper extends ShellEnvIoHelper {
 
     newShellEnvironment.vars.removeWhere((name, _) => keys.contains(name));
 
+    // Never print the whole environment: it holds the variables of the
+    // session (tokens, passwords).
     if (verbose) {
-      stdout.writeln('After: ${jsonEncode(newShellEnvironment.vars)}');
+      stdout.writeln('deleted: ${keys.join(', ')}');
     }
     return newShellEnvironment;
   }

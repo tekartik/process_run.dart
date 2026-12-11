@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:process_run/shell.dart';
 import 'package:process_run/src/common/constant.dart';
 import 'package:process_run/src/common/import.dart';
@@ -17,9 +15,10 @@ class ShellEnvVarSetIoHelper extends ShellEnvIoHelper {
 
   /// Set a single environment variable
   Future<ShellEnvironment> setValue(String name, String? value) async {
+    // Never print the whole environment: it holds the variables of the
+    // session (tokens, passwords).
     if (verbose) {
       stdout.writeln('file $label: $envFilePath');
-      stdout.writeln('before: ${jsonEncode(ShellEnvironment().vars)}');
     }
 
     if (local && name == localEnvFilePathEnvKey) {
@@ -50,7 +49,11 @@ class ShellEnvVarSetIoHelper extends ShellEnvIoHelper {
       newShellEnvironment.vars[name] = value;
     }
     if (verbose) {
-      stdout.writeln('After: ${jsonEncode(newShellEnvironment.vars)}');
+      if (value == null) {
+        stdout.writeln('deleted: $name');
+      } else {
+        stdout.writeln('set: $name: $value');
+      }
     }
     return newShellEnvironment;
   }

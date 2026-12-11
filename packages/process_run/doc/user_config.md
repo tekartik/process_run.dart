@@ -11,12 +11,15 @@ YAML format located
 
 You might want to get a password to use as a parameter and have a path available to find the proper executables.
 
-Experimental: You can edit the environment file on Mac/Linux/Windows using the following
+You can edit the environment file on Mac/Linux/Windows using the following
 command:
 
 ```
-pub run process_run:shell edit-env
+ds env edit
 ```
+
+(`ds` is the command line of process_run, see [ds](shell_bin_info.md); from a project
+depending on process_run: `dart run process_run:ds env edit`).
 
 ## Add a binary path
 
@@ -28,7 +31,8 @@ path:
   - /home/user/Apps/bin
 ```
 
-These paths will be automatically tried to find relative executable binaries?
+These paths are prepended to the system paths (`PATH`) to find the executables of the
+commands.
 
 ## Add environment variables
 
@@ -37,11 +41,12 @@ These paths will be automatically tried to find relative executable binaries?
 var:
   ANDROID_TOP: ~/.android
   FLUTTER_BIN: ~/.flutter/bin
-  MY_PROJECT_ID: WKDL_456_Q;
+  MY_PROJECT_ID: WKDL_456_Q
 ```
 
-These added environment variable will be available in the `userEnvironment` map. It must be explicitely used as the
-`environment` argument in the `run` methods to get used by the callee.
+These variables are added to the environment of every `Shell()` (and of the `run`
+methods): the commands it runs see them, no `environment` argument needed. They are also
+available in the `userEnvironment` map.
 
 ## Add aliases
 
@@ -71,9 +76,17 @@ path:
 var:
   ANDROID_TOP: ~/.android
   FLUTTER_BIN: ~/.flutter/bin
-  MY_PROJECT_ID: WKDL_456_Q;
+  MY_PROJECT_ID: WKDL_456_Q
 ```
 
 ## Global configuration
 
-System env path location could be overriden using
+The location of the files can be overridden with these environment variables (in the
+process environment, or in a `ShellEnvironment` given to a `Shell`, for example in tests):
+
+| Variable | Overrides |
+| --- | --- |
+| `TEKARTIK_PROCESS_RUN_USER_ENV_FILE_PATH` | the user env file path |
+| `TEKARTIK_PROCESS_RUN_LOCAL_ENV_FILE_PATH` | the local env file path, relative to the current directory (default `.local/ds_env.yaml`) |
+| `TEKARTIK_PROCESS_RUN_USER_HOME_PATH` | `userHomePath` |
+| `TEKARTIK_PROCESS_RUN_USER_APP_DATA_PATH` | `userAppDataPath` |

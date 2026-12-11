@@ -14,7 +14,7 @@ echo Hello
 dart --version
 
 # Display pub version
-pub --version
+dart pub --version
 
 ''');
 ```
@@ -27,6 +27,9 @@ adding system paths.
 A script is composed of 1 or multiple lines. Each line becomes a command:
 - Each line is trimmed.
 - A line starting with `#` will be ignored. `//` and `///` comments are also supported
+- An unquoted word starting with `#` starts a comment too: the rest of the line is dropped
+  (`echo a # x` runs `echo a`, `gh issue view #12` runs `gh issue view`). Quote it
+  (`gh issue view "#12"`) or build the line with `shellArgument`.
 - A line ending with ` ^` (a space and the `^` character) or ` \\` (a space and one backslash) continue on the next
     line.
 - Each command must evaluate to one executable (i.e. no loop, pipe, redirection, bash/powershell specific features).
@@ -73,18 +76,21 @@ with the option `throwOnError` which is true by default:
 void main(List<String> arguments) async {
   // Prevent error to be thrown if exitCode is not 0
   var shell = Shell(throwOnError: false);
-  // This won't throw
-  await shell.run('dir dummy_folder');
+  // This won't throw: dart starts, then exits with an error code
+  await shell.run('dart dummy_file_not_found.dart');
 
   shell = Shell();
   // This throws an error!
-  await shell.run('dir dummy_folder');
+  await shell.run('dart dummy_file_not_found.dart');
 }
 ```
 
+`throwOnError: false` only covers the exit code: a command that cannot start (its
+executable is not found) throws a `ShellException` whatever `throwOnError` is.
+
 ### Adding system path
 
-If somehow you cannot modify the system path, it will look for any path (last) defined in
+If somehow you cannot modify the system path, it will look for any path (first) defined in
  `~/.config/tekartik/process_run/env.yaml` on Mac/Linux or `%APPDATA%\tekartik\process_run\env.yaml` on Windows.
  
  See [User configuration file](user_config.md) documentation.
@@ -205,7 +211,6 @@ import 'dart:io';
 
 import 'package:http/http.dart';
 import 'package:process_run/shell.dart';
-import 'package:tekartik_common_utils/common_utils_import.dart';
 
 void main(List<String> arguments) async {
   // Assuming you have the password in `pwd` variable

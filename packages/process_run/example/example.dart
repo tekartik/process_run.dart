@@ -16,7 +16,7 @@ echo Hello
 dart --version
 
 # Display pub version
-pub --version
+dart pub --version
 
   ''');
 

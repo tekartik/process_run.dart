@@ -90,7 +90,7 @@ Environment variables changing the locations:
 * `userPaths`: the resulting `List<String>` of paths.
 * `userLoadEnvFile(String path)`: add the vars and paths of another YAML file.
 * `userLoadEnv({Map<String, String>? vars, List<String>? paths, Map<String, String>? aliases})`:
-  add vars and paths programmatically (aliases are currently ignored).
+  add vars, paths and aliases programmatically.
 * `shellEnvironment` getter/setter: the environment used by new shells;
   `null` resets to the user config.
 * `platformEnvironment`: `Platform.environment` without `DART_VM_OPTIONS`.

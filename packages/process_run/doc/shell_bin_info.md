@@ -67,7 +67,7 @@ ds run ll
 ```
 
 works. The shell is the one from the `SHELL` environment variable (i.e. the
-user shell), `bash` when it is not set. `bash` (linux default), `zsh` (macOS
+user shell); when it is not set (an IDE, a service) there is no fallback. `bash` (linux default), `zsh` (macOS
 default), `sh`, `dash`, `ash` and the `ksh` variants are supported
 (`userShellAliasSupportedShells`): they are
 run interactively (`<shell> -ic 'alias "$1"' <shell> <name>`) so that they read
@@ -78,7 +78,9 @@ An unsupported shell such as `fish` simply means no fallback: we never guess
 using another shell as the aliases would be defined somewhere else. Use
 `userShellAliasShellPathOverride` to force a shell.
 
-This is a best effort feature (spawning an interactive shell is slow, the
-result is cached and it only happens when the command was going to fail
-anyway), it is only supported on Linux and macOS for now and can be turned off
-from dart using `userShellAliasEnabled = false`.
+This is a best effort feature, only supported on Linux and macOS for now. It
+happens when the executable is not found on the paths: a command that was going
+to fail, and also a shell builtin run with `runInShell: true`. Spawning an
+interactive shell is slow (a few hundred milliseconds, the user rc files run
+each time) and synchronous (the answer is then cached per name), and a tool
+probing for optional executables pays it for each missing one: turn it off from dart with `userShellAliasEnabled = false`.

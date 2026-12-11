@@ -132,6 +132,24 @@ void main() {
           text = (await safeShell.run('ds env var get TEST_VALUE')).outText;
           expect(text, isNot(contains('dummy1')));
         });
+        test('verbose set/delete does not print the environment', () async {
+          var secret = 'process_run_test_secret_7d3f';
+          var verboseShell = Shell(
+            environment: ShellEnvironment(environment: safeShellEnvironment)
+              ..vars['PROCESS_RUN_TEST_SECRET'] = secret,
+            verbose: false,
+          );
+          var text = (await verboseShell.run(
+            'ds -v env var set TEST_VALUE dummy1',
+          )).outText;
+          expect(text, contains('TEST_VALUE'));
+          expect(text, isNot(contains(secret)));
+          text = (await verboseShell.run(
+            'ds -v env var delete TEST_VALUE',
+          )).outText;
+          expect(text, contains('TEST_VALUE'));
+          expect(text, isNot(contains(secret)));
+        });
         test('dump', () async {
           await shell.run('ds env var dump');
         });
