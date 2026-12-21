@@ -272,5 +272,7 @@ void main() {
         'crash',
       ]);
     });
-  });
+    // Each runCheck starts `dart example/echo.dart` 3 times, up to 9 starts
+    // in a test: over the default 30s on a slow machine (8s a start).
+  }, timeout: const Timeout.factor(4));
 }
